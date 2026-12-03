@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-service-v2
+  namespace: banking-v2
+  labels:
+    app: account-service-v2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-service-v2
+  template:
+    metadata:
+      labels:
+        app: account-service-v2
+    spec:
+      containers:
+        - name: account-service
+          # AWS: image comes from ECR instead of Docker Desktop's local storage
+          image: 979375015670.dkr.ecr.ap-southeast-2.amazonaws.com/banking-account-service:v2-fix1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8082
+          env:
+            - name: SPRING_CONFIG_IMPORT
+              value: "configserver:http://config-server-v2:8888"
+            - name: EUREKA_CLIENT_ENABLED
+              value: "false"
+            - name: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+              value: "false"
+            - name: EUREKA_CLIENT_FETCH_REGISTRY
+              value: "false"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://banking-db.czok0m4e4apn.ap-southeast-2.rds.amazonaws.com:3306/account_service_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Kolkata"
+            # AWS: DB password read from the Kubernetes Secret (created by a command, never stored in Git)
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-db-secret
+                  key: password
+            - name: SPRING_PROFILES_ACTIVE
+              value: "v2"              
+          readinessProbe:
+            tcpSocket:
+              port: 8082
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8082
+            initialDelaySeconds: 45
+            periodSeconds: 20

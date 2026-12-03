@@ -1,0 +1,30 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    # AWS: RDS endpoint (not a secret). createDatabaseIfNotExist makes the schema on first connect.
+    url: jdbc:mysql://banking-db.czok0m4e4apn.ap-southeast-2.rds.amazonaws.com:3306/account_service_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Kolkata
+    username: admin
+    # AWS: password is NOT stored in GitHub. It comes from the pod's DB_PASSWORD environment variable,
+    # which is filled from the Kubernetes Secret "banking-db-secret".
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+app:
+  jwt:
+    secret: "JwtSecretKey1231233484347790416347825343yr54w4356363925444444"
+    issuer: http://localhost:9000

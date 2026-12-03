@@ -17,26 +17,32 @@ spec:
     spec:
       containers:
         - name: auth-server
-          image: banking-auth-server:v2-fix2
+          # AWS: image comes from ECR instead of Docker Desktop's local storage
+          image: 979375015670.dkr.ecr.ap-southeast-2.amazonaws.com/banking-auth-server:v2-fix5
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 9000
           env:
-            - name: SPRING_CLOUD_BOOTSTRAP_ENABLED
-              value: "true"
-            - name: SPRING_CLOUD_CONFIG_URI
-              value: "http://config-server-v2:8888"
+            - name: SPRING_CONFIG_IMPORT
+              value: "configserver:http://config-server-v2:8888"
             - name: EUREKA_CLIENT_ENABLED
               value: "false"
             - name: EUREKA_CLIENT_REGISTER_WITH_EUREKA
               value: "false"
             - name: EUREKA_CLIENT_FETCH_REGISTRY
               value: "false"
+            # AWS: points to RDS instead of host.docker.internal
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:mysql://host.docker.internal:3306/auth_service_db?useSSL=false&serverTimezone=Asia/Kolkata"
+              value: "jdbc:mysql://banking-db.czok0m4e4apn.ap-southeast-2.rds.amazonaws.com:3306/auth_service_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Kolkata"
+            # AWS: DB password read from the Kubernetes Secret (created by a command, never stored in Git)
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-db-secret
+                  key: password
             - name: SPRING_PROFILES_ACTIVE
-              value: "v2"              
+              value: "v2"
           readinessProbe:
             tcpSocket:
               port: 9000

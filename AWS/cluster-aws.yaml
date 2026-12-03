@@ -1,0 +1,33 @@
+# EKS cluster definition for the Banking V2 project (learning setup, Sydney region).
+# Delete the cluster at the end of each session and recreate it with this same file.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: banking-eks
+  region: ap-southeast-2
+  # version is not pinned on purpose: eksctl uses its current default (standard support).
+
+# Use the existing default VPC (same network as the banking-db RDS database).
+# All three subnets are public, so no NAT Gateway is needed (a NAT Gateway costs money every hour).
+vpc:
+  id: vpc-02418830ade737b81
+  subnets:
+    public:
+      ap-southeast-2a:
+        id: subnet-01908f2e74c97d304
+      ap-southeast-2b:
+        id: subnet-04bf765e265ba721c
+      ap-southeast-2c:
+        id: subnet-0446a8ad48a92ee47
+
+managedNodeGroups:
+  - name: banking-nodes
+    # Free-plan eligible, x86_64 (matches your Windows-built images), 2 vCPU / 8 GB RAM.
+    instanceType: m7i-flex.large
+    desiredCapacity: 1
+    minSize: 1
+    maxSize: 1
+    volumeSize: 20
+    volumeType: gp3
+    privateNetworking: false

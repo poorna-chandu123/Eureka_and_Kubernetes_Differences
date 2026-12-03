@@ -5,9 +5,9 @@ cd "/mnt/e/GIT/Repo-3 for Eureka_and_Kubernetes"
 
 
 ## Operation	Direct command with out any Docker UI buttons - replace the "compose.v1.yml" to V2
-## Build images	    docker compose -f compose.v1.yml build
-## Start containers	docker compose -f compose.v1.yml up -d
-## Stop containers	    docker compose -f compose.v1.yml stop
+ Build images	    docker compose -f compose.v1.yml build
+ Start containers	docker compose -f compose.v1.yml up -d
+ Stop containers	    docker compose -f compose.v1.yml stop
 
 
 ##  For V1 No need any other Commands - (" like to buils images , deployment perpous )
@@ -27,8 +27,15 @@ kubectl scale deployment customer-service-v2 -n banking-v2 --replicas=0
 
 ## delete commads if need to remove Older img ( find the imgae name and delete that)
 
+
+## containers remove command 
+
+docker-compose -f compose.v1.yml down
+
 docker images       #Find the img name
 docker rmi banking-account-service:v2-fix2
+
+
 
 ## To start them again with one replica each:
 kubectl scale deployment --all --replicas=1 -n banking-v2
@@ -108,4 +115,8 @@ kubectl apply -f kubernetes-setup/account-service-deployment-v2.yaml
 
 ## 3. Track the rollout execution status
 kubectl rollout status deployment/account-service-v2 -n banking-v2 --timeout=120s
+
+
+
+
 
