@@ -1,7 +1,7 @@
  AWS DB PSW - C2kNexYfeCJj8mj 
  port 3306 open only to your VPC (172.31.0.0/16)
   
-  
+  cd "E:\GIT\Repo-3 for Eureka_and_Kubernetes"
                                                  ########## Phase 1  ##########
 
 # it will provide temparory login option to AWS after that only we can do remain work - note : it is temparory in feture after set-up all no need this 
