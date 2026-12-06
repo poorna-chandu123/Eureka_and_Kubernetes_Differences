@@ -25,7 +25,7 @@ spec:
               value: "v2"
             # AWS: read settings from the AWS folder in GitHub instead of config-repo-v2
             - name: SPRING_CLOUD_CONFIG_SERVER_GIT_SEARCHPATHS
-              value: "config-repo-v2-AWS"
+              value: "AWS/config-repo-v2-AWS"
           ports:
             - name: http
               containerPort: 8888
