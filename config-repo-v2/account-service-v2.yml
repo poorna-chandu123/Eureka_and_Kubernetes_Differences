@@ -2,6 +2,14 @@ server:
   port: 8082
 
 spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          customer-service:
+            # Use Kubernetes DNS instead of Eureka service discovery.
+            # Kubernetes handles routing and load balancing.
+            url: http://customer-service-v2:8081
   datasource:
     url: jdbc:mysql://host.docker.internal:3306/account_service_db?useSSL=false&serverTimezone=Asia/Kolkata
     username: root
