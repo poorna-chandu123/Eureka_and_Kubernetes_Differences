@@ -6,7 +6,14 @@ metadata:
   labels:
     app: customer-service-v2
 spec:
+  # Run one Pod for this service on our local laptop.
   replicas: 1
+  # Stop the old Pod before creating the new Pod during an update.
+  # This saves resources but causes temporary downtime.
+  strategy:
+    type: Recreate
+  # Allow slow startup before Kubernetes reports a stalled rollout.
+  progressDeadlineSeconds: 600
   selector:
     matchLabels:
       app: customer-service-v2
@@ -18,6 +25,8 @@ spec:
       containers:
         - name: customer-service
           image: banking-customer-service:v2-fix2
+          # Keep the same image tag. Jenkins imports the latest image into
+          # the Kubernetes node before deployment, so no registry pull is needed.
           imagePullPolicy: IfNotPresent
           command: ["java"]
           args:
@@ -40,13 +49,26 @@ spec:
               value: "jdbc:mysql://host.docker.internal:3306/customer_service_db?useSSL=false&serverTimezone=Asia/Kolkata"
             - name: SPRING_PROFILES_ACTIVE
               value: "v2"
+          # Give the application about 5 minutes to open its port.
+          # Readiness and liveness checks wait until this probe succeeds.
+          startupProbe:
+            tcpSocket:
+              port: 8081
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          # Only send traffic to this Pod when its port is reachable.
+          # A failed readiness check does not restart the container.
           readinessProbe:
             tcpSocket:
               port: 8081
-            initialDelaySeconds: 20
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Restart the container only after repeated liveness failures.
           livenessProbe:
             tcpSocket:
               port: 8081
-            initialDelaySeconds: 45
             periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

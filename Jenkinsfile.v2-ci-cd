@@ -26,7 +26,9 @@ pipeline {
                 bat 'docker-compose version'
                 bat 'kubectl version --client'
                 bat 'kubectl config current-context'
-                bat 'kubectl get nodes'
+                bat 'kubectl --context docker-desktop get nodes'
+                // Fail early if the selected cluster is not our local Docker Desktop.
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File kubernetes-setup/v2-local-deploy.ps1 -Mode Check'
             }
         }
         stage('Build V2 Docker Images') {
@@ -40,31 +42,24 @@ pipeline {
                 bat 'docker tag banking-customer-service:v2-local banking-customer-service:v2-fix2'
             }
         }
-        stage('Create Namespace and Apply V2 Manifests') {
+        stage('Import Latest Images into Kubernetes') {
             steps {
-                bat 'kubectl apply -f kubernetes-setup/namespace-v2.yaml'
-                bat 'kubectl apply -f kubernetes-setup/'
+                // Docker and the Kubernetes node have separate image stores.
+                // Import the new image even when its tag has not changed.
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File kubernetes-setup/v2-local-deploy.ps1 -Mode Import'
             }
         }
-        stage('Restart Deployments to Use New Images') {
+        stage('Deploy V2 Services Sequentially') {
             steps {
-                bat 'kubectl rollout restart deployment/config-server-v2 -n banking-v2'
-                bat 'kubectl rollout restart deployment/auth-server-v2 -n banking-v2'
-                bat 'kubectl rollout restart deployment/customer-service-v2 -n banking-v2'
-                bat 'kubectl rollout restart deployment/account-service-v2 -n banking-v2'
-                bat 'kubectl rollout restart deployment/api-gateway-v2 -n banking-v2'
-                bat 'kubectl rollout restart deployment/frontend-v2 -n banking-v2'
+                // Apply Services first, then deploy one application at a time.
+                // Wait for readiness before starting the next application.
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File kubernetes-setup/v2-local-deploy.ps1 -Mode Deploy'
             }
         }
-        stage('Wait for V2 Deployments') {
+        stage('Verify V2 Workloads') {
             steps {
-                bat 'kubectl rollout status deployment/config-server-v2 -n banking-v2 --timeout=180s'
-                bat 'kubectl rollout status deployment/auth-server-v2 -n banking-v2 --timeout=240s'
-                bat 'kubectl rollout status deployment/customer-service-v2 -n banking-v2 --timeout=240s'
-                bat 'kubectl rollout status deployment/account-service-v2 -n banking-v2 --timeout=240s'
-                bat 'kubectl rollout status deployment/api-gateway-v2 -n banking-v2 --timeout=240s'
-                bat 'kubectl rollout status deployment/frontend-v2 -n banking-v2 --timeout=180s'
-                bat 'kubectl get pods,services -n banking-v2 -o wide'
+                bat 'kubectl --context docker-desktop get pods,services -n banking-v2 -o wide'
+                bat 'kubectl --context docker-desktop get pods -n banking-v2 -o custom-columns=POD:.metadata.name,IMAGE:.spec.containers[*].image,IMAGE_ID:.status.containerStatuses[*].imageID'
             }
         }
     }

@@ -9,3 +9,5 @@ From the repository root:
 6. Do not apply other service manifests until Config Server is ready and its V2 configuration is verified.
 
 Applying `config-server-deployment-v2.yaml` will switch the desired image from the old `banking-config-server:local` tag to `banking-config-server:v2-local`. Build the new image and confirm Kubernetes can access it first.
+
+For the updated automated workflow, use the CI/CD Jenkins job and see `../README-REPLACE-V2.md`. The current order is config, auth, customer, account, gateway, frontend. Images are explicitly imported before deployment.

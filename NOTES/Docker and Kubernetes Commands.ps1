@@ -120,3 +120,26 @@ kubectl rollout status deployment/account-service-v2 -n banking-v2 --timeout=120
 
 
 
+####  :   =============================         Jeniks JOB'S:  == ================================
+
+# to wrok with Jenkins we need to follow below CMD's 
+
+#1 . Start CMD for jenkins ( Starts Jenkins in the background so you can access localhost:8080.) 
+Start-Service Jenkins
+
+
+# 2. Stop CMD After completing your work (Stops Jenkins from running in the background.) 
+
+Stop-Service Jenkins
+
+# 3. Note : This CMD will set the jenkins automatic rinning to Manual setup as of now when i Turn on laptop jenkins automatically running background this CMD will stop that (Prevents Jenkins from automatically starting when Windows starts.)
+
+# Note :  only one time we need to run This after that no need this CMD 
+
+Set-Service -Name Jenkins -StartupType Manual
+
+
+# 4. status check- CMD to check Jenkins is running Manual or automatically 
+
+
+Get-Service Jenkins | Select-Object Name, Status, StartType

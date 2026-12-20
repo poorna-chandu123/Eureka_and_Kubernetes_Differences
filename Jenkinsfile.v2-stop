@@ -17,13 +17,14 @@ pipeline {
         stage('Check Kubernetes Context') {
             steps {
                 bat 'kubectl config current-context'
-                bat 'kubectl get namespace banking-v2'
+                bat 'kubectl --context docker-desktop get namespace banking-v2'
             }
         }
         stage('Stop V2 Workloads') {
             steps {
-                bat 'kubectl scale deployment --all --replicas=0 -n banking-v2'
-                bat 'kubectl get deployments,pods,services -n banking-v2'
+                // Scale to zero and wait until application Pods are removed.
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File kubernetes-setup/v2-local-deploy.ps1 -Mode Stop'
+                bat 'kubectl --context docker-desktop get deployments,pods,services -n banking-v2'
             }
         }
     }

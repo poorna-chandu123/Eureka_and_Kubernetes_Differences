@@ -29,3 +29,6 @@ This builds/tag images; it does not deploy them to Kubernetes. V1 files remain u
 2. Apply namespace and Config Server Deployment/Service.
 3. Verify Config Server is ready and serves V2 configuration.
 4. Deploy customer, account, auth, gateway, then frontend.
+
+## Current local Jenkins deployment (updated)
+Follow `../README-REPLACE-V2.md` for the current workflow. The Jenkins helper imports fixed-tag images directly into the node, then applies each Deployment with a digest annotation and waits for readiness. Do not apply the entire folder at once if sequential startup is required.
